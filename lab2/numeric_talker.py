@@ -1,0 +1,39 @@
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String, Int8
+
+
+class Talker(Node):
+    def __init__(self):
+        super().__init__('talker')
+        self.publisher_str = self.create_publisher(String, 'chatter', 10)
+        self.publisher_int = self.create_publisher(Int8, 'numeric_chatter', 10)
+
+        timer_in_seconds = 0.5
+        self.timer = self.create_timer(timer_in_seconds, self.talker_callback)
+        self.counter = 0
+
+    def talker_callback(self):
+        msg = String()
+        msg.data = f'Hello World, {self.counter}'
+        self.publisher_str.publish(msg)
+        
+        num = Int8()
+        num.data = self.counter%128
+        self.publisher_int.publish(num)
+        self.get_logger().info(f'Publishing String: {msg.data}')
+        self.get_logger().info(f'Publishing Int: {num.data}')
+        self.counter += 1
+
+
+def main(args=None):
+    rclpy.init(args=args)
+
+    talker = Talker()
+    rclpy.spin(talker)
+
+
+if __name__ == '__main__':
+    main()
+
+
